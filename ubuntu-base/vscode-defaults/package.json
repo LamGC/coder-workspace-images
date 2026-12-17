@@ -1,0 +1,22 @@
+{
+  "name": "coder-web-defaults",
+  "displayName": "Coder Workspace Defaults",
+  "description": "Default color theme for the Coder workspace images.",
+  "publisher": "lamgc",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LamGC/coder-workspace-images.git",
+    "directory": "ubuntu-base/vscode-defaults"
+  },
+  "files": ["LICENSE", "README.md"],
+  "engines": {
+    "vscode": "^1.0.0"
+  },
+  "contributes": {
+    "configurationDefaults": {
+      "workbench.colorTheme": "Dark 2026"
+    }
+  }
+}

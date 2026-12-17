@@ -37,6 +37,12 @@ mcr.microsoft.com/devcontainers/base:ubuntu
 
 部分上游镜像和工具链使用滚动版本，因此重新构建时内容可能变化。当前 Go 安装脚本明确使用 `linux-amd64` 下载包，工作流也没有配置多架构构建；使用 ARM 等环境前，需要自行调整并验证。
 
+### VS Code Web 默认主题
+
+主题扩展源码在 `ubuntu-base/vscode-defaults/`。构建时打包成 VSIX，随基础镜像和五个语言镜像分发，不发布到插件市场。六个 `ubuntu-*` 模板会从镜像内的 `/opt/coder/extensions/coder-web-defaults.vsix` 安装；它只提供默认值，不覆盖显式选择的主题。VS Code Web 版本需自带 Dark 2026。
+
+修改扩展源码会进入现有的 `ubuntu-base/` 变更检测：PR 先验收基础镜像，再构建五个派生镜像；合并后现有发布流程用新基础镜像的 digest 构建派生镜像，再发布对应 Coder 模板。已有 Workspace 需要使用新模板版本重建容器，不需要清除 home 卷。
+
 ## 仓库结构
 
 ```text
