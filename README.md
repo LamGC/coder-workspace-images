@@ -43,6 +43,10 @@ mcr.microsoft.com/devcontainers/base:ubuntu
 
 修改扩展源码会进入现有的 `ubuntu-base/` 变更检测：PR 先验收基础镜像，再构建五个派生镜像；合并后现有发布流程用新基础镜像的 digest 构建派生镜像，再发布对应 Coder 模板。已有 Workspace 需要使用新模板版本重建容器，不需要清除 home 卷。
 
+### GitHub SSH 主机公钥
+
+基础镜像把 [GitHub 官方公布的主机公钥](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) 装入系统级 `/etc/ssh/ssh_known_hosts`，五个语言镜像继承。它不依赖 home 初始化，也不覆盖已有的 `~/.ssh/known_hosts`。当前只预置默认 SSH 地址 `github.com:22`，不包含 Gitea 或登录私钥。GitHub 轮换主机公钥时，核对官方指纹后更新 `ubuntu-base/ssh_known_hosts` 及 CI 的预期指纹。
+
 ## 仓库结构
 
 ```text
@@ -50,7 +54,7 @@ mcr.microsoft.com/devcontainers/base:ubuntu
 ├── ubuntu-base/
 │   ├── Dockerfile          # 公共工具和基础环境
 │   ├── entrypoint.sh       # 首次启动时初始化 home 目录
-│   ├── skel/               # 随镜像提供的个人默认配置
+│   ├── ssh_known_hosts     # GitHub 官方 SSH 主机公钥
 │   ├── tests/test-su.sh     # root shell 权限回归测试
 │   └── main.tf             # 基础 Workspace 模板
 ├── ubuntu-dotnet/          # .NET 镜像与模板
