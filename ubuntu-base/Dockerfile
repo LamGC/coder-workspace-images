@@ -28,6 +28,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     httpie \
     git \
     git-lfs \
+    openssh-client \
     lsof \
     libssl-dev \
     pkg-config \
@@ -54,10 +55,10 @@ RUN groupadd --system workspace-su \
     && test "$(grep -Ec '^auth[[:space:]]+sufficient[[:space:]]+pam_rootok[.]so[[:space:]]*$' /etc/pam.d/su)" = 1 \
     && sed -i -E '/^auth[[:space:]]+sufficient[[:space:]]+pam_rootok[.]so[[:space:]]*$/a auth sufficient pam_wheel.so trust use_uid root_only group=workspace-su' /etc/pam.d/su
 
-# Overlay repository-managed home defaults before capturing the workspace skeleton.
-COPY --chown=vscode:vscode skel/ /home/vscode/
-RUN chmod 0700 /home/vscode/.ssh \
-    && chmod 0644 /home/vscode/.ssh/known_hosts
+# Pin GitHub's published host keys outside the mounted workspace home.
+RUN --mount=type=bind,source=ssh_known_hosts,target=/tmp/github_known_hosts \
+    { printf '\n'; cat /tmp/github_known_hosts; } >> /etc/ssh/ssh_known_hosts \
+    && chmod 0644 /etc/ssh/ssh_known_hosts
 
 # Snapshot the image home directory before any volume mount can shadow it.
 # /etc/workspace-skel is restored into $HOME by entrypoint.sh on first start.

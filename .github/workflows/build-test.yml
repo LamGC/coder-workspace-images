@@ -87,6 +87,19 @@ jobs:
             '\''
           '
 
+      - name: Verify system GitHub SSH host keys
+        run: |
+          docker run --rm --entrypoint bash ubuntu-base:latest -e -o pipefail -c '
+            keys=/etc/ssh/ssh_known_hosts
+            fingerprints=$(ssh-keygen -F github.com -f "$keys" | ssh-keygen -E sha256 -lf - | cut -d" " -f2)
+            for expected in \
+              SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU \
+              SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM \
+              SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s; do
+              grep -Fxq "$expected" <<< "$fingerprints"
+            done
+          '
+
       - name: Upload ubuntu-base image artifact
         uses: actions/upload-artifact@v4
         with:
