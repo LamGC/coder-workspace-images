@@ -74,6 +74,19 @@ jobs:
           docker load -i /tmp/ubuntu-base.tar
           bash ubuntu-base/tests/test-su.sh ubuntu-base:latest
 
+      - name: Verify bundled VS Code defaults
+        run: |
+          docker run --rm --entrypoint bash ubuntu-base:latest -e -o pipefail -c '
+            vsix=/opt/coder/extensions/coder-web-defaults.vsix
+            unzip -tq "$vsix"
+            unzip -p "$vsix" extension/package.json | jq -e '\''
+              .publisher == "lamgc" and
+              .name == "coder-web-defaults" and
+              .contributes.configurationDefaults["workbench.colorTheme"] == "Dark 2026" and
+              (has("main") | not) and (has("browser") | not)
+            '\''
+          '
+
       - name: Upload ubuntu-base image artifact
         uses: actions/upload-artifact@v4
         with:

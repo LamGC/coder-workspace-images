@@ -1,3 +1,8 @@
+FROM node:24-bookworm-slim AS vscode-defaults
+WORKDIR /extension
+COPY vscode-defaults/ ./
+RUN npx --yes --package @vscode/vsce@3.7.1 vsce package --out /coder-web-defaults.vsix
+
 FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
 USER root
@@ -61,6 +66,10 @@ RUN cp -rT /home/vscode /etc/workspace-skel \
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
+
+# Keep the package outside the workspace home volume so existing workspaces
+# receive it when recreated on the new image.
+COPY --from=vscode-defaults /coder-web-defaults.vsix /opt/coder/extensions/coder-web-defaults.vsix
 
 USER vscode
 

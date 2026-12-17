@@ -127,6 +127,7 @@ module "vscode-web" {
   install_prefix = "/home/vscode/.vscode-web"
   folder         = "/home/vscode"
   extensions = [
+    "/opt/coder/extensions/coder-web-defaults.vsix",
     "MS-CEINTL.vscode-language-pack-zh-hans",
     "golang.go",
   ]
